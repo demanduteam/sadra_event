@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عیارسنج ایده (رویداد صدرا)</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Vazirmatn Font -->
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+        }
+        .step-content {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        .step-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .option-btn.selected {
+            background-color: #e0e7ff; /* indigo-100 */
+            border-color: #6366f1; /* indigo-500 */
+            color: #3730a3; /* indigo-900 */
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4 text-gray-800">
+
+    <!-- Main Card -->
+    <div class="w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col min-h-[600px] relative">
+        
+        <!-- Header -->
+        <div class="bg-indigo-700 p-4 md:p-6 text-white transition-all duration-300" id="header">
+            <div class="flex justify-between items-center mb-4">
+                <h1 class="text-lg md:text-xl font-bold flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    عیارسنج ایده (رویداد صدرا)
+                </h1>
+                <span id="step-indicator" class="bg-white/20 px-3 py-1 rounded-full text-xs md:text-sm">مرحله ۱ از ۶</span>
+            </div>
+            <!-- Progress Bar -->
+            <div class="w-full bg-indigo-900 rounded-full h-2">
+                <div id="progress-bar" class="bg-yellow-400 h-2 rounded-full transition-all duration-500" style="width: 16%"></div>
+            </div>
+        </div>
+
+        <!-- Scrollable Content Area -->
+        <div class="flex-1 overflow-y-auto custom-scrollbar">
+            
+            <!-- Loading Screen -->
+            <div id="loading-screen" class="hidden h-full flex flex-col items-center justify-center p-8 text-center space-y-4">
+                <i data-lucide="refresh-cw" class="w-16 h-16 text-indigo-600 animate-spin"></i>
+                <h2 class="text-xl font-bold text-gray-800">در حال تحلیل ایده...</h2>
+                <p class="text-gray-500 text-sm">اتصال به منتور هوشمند و بررسی شاخص‌ها</p>
+            </div>
+
+            <!-- Wizard Steps Container -->
+            <div id="wizard-container" class="p-4 md:p-6 pb-24">
+                
+                <!-- Step 0: Idea -->
+                <div class="step-content active" data-step="0">
+                    <div class="flex items-center gap-3 mb-6 text-indigo-800">
+                        <i data-lucide="lightbulb" class="w-6 h-6"></i>
+                        <h2 class="text-xl font-bold">معرفی ایده</h2>
+                    </div>
+                    <div class="space-y-4">
+                        <p class="text-gray-600 text-sm">نام ایده و توضیح مختصری درباره آن بنویسید تا هوش مصنوعی بتواند آن را تحلیل کند.</p>
+                        <textarea id="input-ideaTitle" class="w-full p-3 border rounded-lg bg-gray-50 focus:ring-2 focus:ring-indigo-500 outline-none text-base min-h-[120px]" placeholder="مثلا: یک اپلیکیشن گردشگری که با واقعیت افزوده، داستان‌های تاریخی شهر یزد را برای کودکان روایت می‌کند..."></textarea>
+                        <div class="bg-blue-50 p-4 rounded-lg text-xs text-blue-800 border-r-4 border-blue-500 leading-relaxed">
+                            <strong>نکته مهم:</strong> هرچه توضیحات دقیق‌تر باشد، مشاوره هوشمند دقیق‌تری دریافت می‌کنید. با ایده‌تان ازدواج نکنید!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 1: Team -->
+                <div class="step-content" data-step="1">
+                    <div class="flex items-center gap-3 mb-6 text-indigo-800">
+                        <i data-lucide="users" class="w-6 h-6"></i>
+                        <h2 class="text-xl font-bold">شاخص ۱: تیم و تخصص</h2>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">وضعیت تخصص اعضای تیم:</label>
+                            <select id="input-teamType" class="w-full p-3 border rounded-lg bg-white text-base focus:ring-2 focus:ring-indigo-500 outline-none">
+                                <option value="">انتخاب کنید...</option>
+                                <option value="academic">تحصیلات آکادمیک مرتبط داریم</option>
+                                <option value="experienced">تجربه عملی و اجرایی قوی داریم</option>
+                                <option value="student">دانشجو هستیم و تجربه کم</option>
+                                <option value="none">تخصص مرتبط نداریم (فقط علاقه)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">ترکیب تیم:</label>
+                            <select id="input-teamCompleteness" class="w-full p-3 border rounded-lg bg-white text-base focus:ring-2 focus:ring-indigo-500 outline-none">
+                                <option value="">انتخاب کنید...</option>
+                                <option value="complete">تیم کامل (فنی + محتوایی + بیزنس)</option>
+                                <option value="missing_tech">تیم محتوایی هستیم (نیاز به فنی داریم)</option>
+                                <option value="missing_art">تیم فنی هستیم (نیاز به گرافیست/محتوا داریم)</option>
+                                <option value="solo">تک نفره هستم</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 2: Humanities -->
+                <div class="step-content" data-step="2">
+                    <div class="flex items-center gap-3 mb-6 text-indigo-800">
+                        <i data-lucide="book-open" class="w-6 h-6"></i>
+                        <h2 class="text-xl font-bold">شاخص ۲: نسبت با علوم انسانی</h2>
+                    </div>
+                    <div class="bg-yellow-50 p-3 rounded text-sm text-yellow-800 mb-4 border border-yellow-200">
+                        آیا ایده شما امتداد نظریات علوم انسانی است یا صرفاً یک شاهکار مهندسی؟
+                    </div>
+                    <label class="block text-gray-700 font-medium mb-3">ماهیت طرح:</label>
+                    <div class="space-y-3">
+                        <button onclick="selectOption('humanitiesRelation', 'direct', this)" class="option-btn w-full p-4 border rounded-lg text-right transition-all hover:bg-gray-50 text-sm md:text-base group">
+                            <span class="font-bold ml-1">۱.</span> حامل یک پیام، روایت یا نظام معنایی فرهنگی است (مثل مد و لباس هویت‌دار).
+                        </button>
+                        <button onclick="selectOption('humanitiesRelation', 'indirect', this)" class="option-btn w-full p-4 border rounded-lg text-right transition-all hover:bg-gray-50 text-sm md:text-base group">
+                            <span class="font-bold ml-1">۲.</span> ابزاری برای آموزش یا تسهیل‌گری است (مثل پلتفرم آموزشی).
+                        </button>
+                        <button onclick="selectOption('humanitiesRelation', 'technical_only', this)" class="option-btn w-full p-4 border rounded-lg text-right transition-all hover:bg-gray-50 text-sm md:text-base group">
+                            <span class="font-bold ml-1">۳.</span> کاملاً فنی و مهندسی است (مثل بهینه‌سازی موتور خودرو).
+                        </button>
+                    </div>
+                    <input type="hidden" id="input-humanitiesRelation">
+                </div>
+
+                <!-- Step 3: Problem -->
+                <div class="step-content" data-step="3">
+                    <div class="flex items-center gap-3 mb-6 text-indigo-800">
+                        <i data-lucide="target" class="w-6 h-6"></i>
+                        <h2 class="text-xl font-bold">شاخص ۳: مسئله‌محوری</h2>
+                    </div>
+                    <p class="text-gray-700 font-medium mb-4">اگر محصول شما را نخرم، چه اتفاقی می‌افتد؟</p>
+                    <select id="input-problemType" class="w-full p-3 border rounded-lg bg-white text-base focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <option value="">انتخاب کنید...</option>
+                        <option value="painkiller">آسمان به زمین می‌آید (حل یک معضل جدی مثل اعتیاد یا طلاق)</option>
+                        <option value="vitamin">اتفاق خاصی نمی‌افتد، ولی کیفیت زندگی بهتر می‌شود</option>
+                        <option value="fantasy">هیچ، صرفاً یک کالای لوکس و تزئینی است (هنر برای هنر)</option>
+                    </select>
+                </div>
+
+                <!-- Step 4: Innovation -->
+                <div class="step-content" data-step="4">
+                    <div class="flex items-center gap-3 mb-6 text-indigo-800">
+                        <i data-lucide="lightbulb" class="w-6 h-6"></i>
+                        <h2 class="text-xl font-bold">شاخص ۴: نوآوری</h2>
+                    </div>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">تحلیل رقبا:</label>
+                            <select id="input-competitorAnalysis" class="w-full p-3 border rounded-lg bg-white text-base focus:ring-2 focus:ring-indigo-500 outline-none">
+                                <option value="">انتخاب کنید...</option>
+                                <option value="distinct_80_percent">رقبا را می‌شناسم و محصول من ۸۰٪ تمایز ماهوی دارد</option>
+                                <option value="distinct_10_percent">مشابه بازار است اما ۱۰-۲۰٪ بهبود داده‌ایم (خلاقیت جزئی)</option>
+                                <option value="no_competitors">هیچ رقیبی نداریم (نمونه مشابه اصلا وجود ندارد)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 font-medium mb-2">نوع نوآوری:</label>
+                            <select id="input-innovationType" class="w-full p-3 border rounded-lg bg-white text-base focus:ring-2 focus:ring-indigo-500 outline-none">
+                                <option value="">انتخاب کنید...</option>
+                                <option value="new_value">خلق ارزش افزوده جدید</option>
+                                <option value="platform">ایجاد پلتفرم / اپلیکیشن واسطه‌گری</option>
+                                <option value="foreign_copy">بومی‌سازی نمونه خارجی</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 5: Business -->
+                <div class="step-content" data-step="5">
+                    <div class="flex items-center gap-3 mb-6 text-indigo-800">
+                        <i data-lucide="briefcase" class="w-6 h-6"></i>
+                        <h2 class="text-xl font-bold">شاخص ۵: منطق کسب‌وکار</h2>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-4">ما می‌خواهیم کارآفرین تربیت کنیم، نه صرفاً هنرمند.</p>
+                    
+                    <label class="block text-gray-700 font-medium mb-2">مشتری شما کیست؟</label>
+                    <div class="grid grid-cols-2 gap-3 mb-6">
+                        <button onclick="selectOption('businessModel', 'b2c', this)" class="option-btn p-3 border rounded-lg text-sm md:text-base text-center transition-all hover:bg-gray-50">عموم مردم</button>
+                        <button onclick="selectOption('businessModel', 'b2g', this)" class="option-btn p-3 border rounded-lg text-sm md:text-base text-center transition-all hover:bg-gray-50">سازمان‌ها (B2G)</button>
+                        <button onclick="selectOption('businessModel', 'b2b', this)" class="option-btn p-3 border rounded-lg text-sm md:text-base text-center transition-all hover:bg-gray-50">کسب‌وکارها</button>
+                        <button onclick="selectOption('businessModel', 'charity', this)" class="option-btn p-3 border rounded-lg text-sm md:text-base text-center transition-all hover:bg-gray-50">خیریه/رایگان</button>
+                    </div>
+                    <input type="hidden" id="input-businessModel">
+
+                    <label class="block text-gray-700 font-medium mb-2">وضعیت مالی:</label>
+                    <select id="input-financials" class="w-full p-3 border rounded-lg bg-white text-base focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <option value="">انتخاب کنید...</option>
+                        <option value="realistic">محاسبه دقیق هزینه و نقطه سربه‌سر دارم</option>
+                        <option value="estimated">تخمینی برآورد کرده‌ام</option>
+                        <option value="vague">هنوز حساب نکرده‌ام</option>
+                        <option value="high_cost">هزینه بسیار سنگین (میلیاردی) دارد</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Result View -->
+            <div id="result-view" class="hidden p-4 md:p-6 pb-24 space-y-6">
+                
+                <!-- Score Header -->
+                <div id="score-header" class="rounded-xl p-6 text-white text-center transition-colors duration-500">
+                    <h1 class="text-xl md:text-2xl font-bold mb-2">نتیجه ارزیابی اولیه</h1>
+                    <div class="text-5xl md:text-6xl font-black font-[Vazirmatn]"><span id="final-score">0</span><span class="text-lg md:text-2xl font-light opacity-80">/100</span></div>
+                    <p id="score-message" class="mt-2 text-sm md:text-base opacity-90"></p>
+                </div>
+
+                <!-- AI Advice Box -->
+                <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 md:p-6 shadow-sm">
+                    <h3 class="flex items-center text-indigo-800 font-bold mb-3 text-lg">
+                        <i data-lucide="message-square" class="w-5 h-5 ml-2 text-indigo-600"></i>
+                        مشاوره هوشمند (اختصاصی)
+                    </h3>
+                    <div id="ai-loading-text" class="flex items-center gap-2 text-gray-500 animate-pulse">
+                        <i data-lucide="loader" class="w-4 h-4 animate-spin"></i>
+                        <span class="text-sm">در حال نگارش مشاوره تخصصی...</span>
+                    </div>
+                    <div id="ai-advice-content" class="hidden prose prose-sm prose-indigo max-w-none text-gray-700 leading-relaxed text-sm md:text-base whitespace-pre-line"></div>
+                </div>
+
+                <!-- Warnings -->
+                <div id="warnings-container" class="hidden bg-red-50 border border-red-200 rounded-lg p-3 md:p-4">
+                    <h4 class="flex items-center text-red-700 font-bold mb-2 text-sm md:text-base">
+                        <i data-lucide="alert-triangle" class="w-5 h-5 ml-2"></i>
+                        خط قرمزها (موانع اصلی)
+                    </h4>
+                    <ul id="warnings-list" class="list-disc list-inside text-xs md:text-sm text-red-800 space-y-1"></ul>
+                </div>
+
+                 <!-- Comments -->
+                 <div id="comments-container" class="hidden bg-blue-50 border border-blue-200 rounded-lg p-3 md:p-4">
+                    <h4 class="flex items-center text-blue-700 font-bold mb-2 text-sm md:text-base">
+                        <i data-lucide="info" class="w-5 h-5 ml-2"></i>
+                        نکات قابل بهبود
+                    </h4>
+                    <ul id="comments-list" class="list-disc list-inside text-xs md:text-sm text-blue-800 space-y-1"></ul>
+                </div>
+
+                <!-- Score Bars -->
+                <div class="space-y-3 pt-4 border-t">
+                    <h3 class="font-bold text-gray-800 text-sm md:text-base">جزئیات امتیازدهی</h3>
+                    <div id="bars-container">
+                        <!-- Bars injected by JS -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Footer Navigation -->
+        <div id="footer-nav" class="absolute bottom-0 w-full bg-gray-50 border-t p-4 md:p-6 flex justify-between items-center z-10">
+            <button onclick="prevStep()" id="prev-btn" class="flex items-center px-4 py-2 rounded-lg transition-colors text-gray-300 cursor-not-allowed" disabled>
+                <i data-lucide="arrow-right" class="w-4 h-4 md:w-5 md:h-5 ml-1"></i>
+                قبلی
+            </button>
+            
+            <button onclick="nextStep()" id="next-btn" class="flex items-center px-4 md:px-6 py-2 rounded-lg font-bold text-white shadow-lg bg-gray-300 cursor-not-allowed transform transition-all" disabled>
+                <span id="next-btn-text">بعدی</span>
+                <i data-lucide="arrow-left" class="w-4 h-4 md:w-5 md:h-5 mr-1" id="next-btn-icon"></i>
+            </button>
+        </div>
+
+        <!-- Result Footer Actions -->
+        <div id="result-footer" class="hidden absolute bottom-0 w-full bg-white border-t p-4 md:p-6 z-10">
+             <button onclick="restartApp()" class="w-full bg-gray-200 text-gray-800 py-3 rounded-lg font-medium hover:bg-gray-300 transition-colors flex items-center justify-center gap-2">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                ارزیابی مجدد
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // State
+        let currentStep = 0;
+        const totalSteps = 6;
+        const formData = {
+            ideaTitle: "",
+            teamType: "",
+            teamCompleteness: "",
+            humanitiesRelation: "",
+            problemType: "",
+            innovationType: "",
+            competitorAnalysis: "",
+            businessModel: "",
+            financials: ""
+        };
+
+        // DOM Elements
+        const steps = document.querySelectorAll('.step-content');
+        const progressBar = document.getElementById('progress-bar');
+        const stepIndicator = document.getElementById('step-indicator');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const nextBtnText = document.getElementById('next-btn-text');
+        const nextBtnIcon = document.getElementById('next-btn-icon');
+        const footerNav = document.getElementById('footer-nav');
+        const resultFooter = document.getElementById('result-footer');
+        const wizardContainer = document.getElementById('wizard-container');
+        const resultView = document.getElementById('result-view');
+        const loadingScreen = document.getElementById('loading-screen');
+        const header = document.getElementById('header');
+
+        // Initialization
+        lucide.createIcons();
+        updateUI();
+        setupInputListeners();
+
+        // Listeners for Selects and Textarea
+        function setupInputListeners() {
+            const inputs = document.querySelectorAll('select, textarea');
+            inputs.forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const field = e.target.id.replace('input-', '');
+                    formData[field] = e.target.value;
+                    validateStep();
+                });
+            });
+        }
+
+        // Helper for Button Selection
+        window.selectOption = function(field, value, btnElement) {
+            // Update Data
+            formData[field] = value;
+            document.getElementById(`input-${field}`).value = value;
+            
+            // Visual Update
+            const parent = btnElement.parentElement;
+            parent.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+            btnElement.classList.add('selected');
+
+            validateStep();
+        }
+
+        // Navigation
+        window.nextStep = function() {
+            if (currentStep < totalSteps - 1) {
+                currentStep++;
+                updateUI();
+            } else {
+                finishWizard();
+            }
+        }
+
+        window.prevStep = function() {
+            if (currentStep > 0) {
+                currentStep--;
+                updateUI();
+            }
+        }
+
+        window.restartApp = function() {
+            currentStep = 0;
+            // Reset Data
+            Object.keys(formData).forEach(key => formData[key] = "");
+            // Reset UI Inputs
+            document.querySelectorAll('textarea').forEach(el => el.value = "");
+            document.querySelectorAll('select').forEach(el => el.value = "");
+            document.querySelectorAll('.option-btn').forEach(el => el.classList.remove('selected'));
+            
+            // View Reset
+            wizardContainer.style.display = 'block';
+            resultView.classList.add('hidden');
+            footerNav.style.display = 'flex';
+            resultFooter.classList.add('hidden');
+            
+            updateUI();
+        }
+
+        // UI Updates
+        function updateUI() {
+            // Steps Visibility
+            steps.forEach((step, index) => {
+                if(index === currentStep) {
+                    step.classList.add('active');
+                } else {
+                    step.classList.remove('active');
+                }
+            });
+
+            // Header
+            const progress = ((currentStep + 1) / totalSteps) * 100;
+            progressBar.style.width = `${progress}%`;
+            stepIndicator.textContent = `مرحله ${currentStep + 1} از ${totalSteps}`;
+
+            // Buttons State
+            if (currentStep === 0) {
+                prevBtn.disabled = true;
+                prevBtn.classList.add('text-gray-300', 'cursor-not-allowed');
+                prevBtn.classList.remove('text-gray-600', 'hover:bg-gray-200');
+            } else {
+                prevBtn.disabled = false;
+                prevBtn.classList.remove('text-gray-300', 'cursor-not-allowed');
+                prevBtn.classList.add('text-gray-600', 'hover:bg-gray-200');
+            }
+
+            if (currentStep === totalSteps - 1) {
+                nextBtnText.textContent = 'تحلیل نهایی';
+                nextBtnIcon.style.display = 'none';
+            } else {
+                nextBtnText.textContent = 'بعدی';
+                nextBtnIcon.style.display = 'block';
+            }
+
+            validateStep();
+        }
+
+        function validateStep() {
+            let isValid = false;
+            switch(currentStep) {
+                case 0: isValid = formData.ideaTitle.length > 3; break;
+                case 1: isValid = formData.teamType && formData.teamCompleteness; break;
+                case 2: isValid = formData.humanitiesRelation; break;
+                case 3: isValid = formData.problemType; break;
+                case 4: isValid = formData.innovationType && formData.competitorAnalysis; break;
+                case 5: isValid = formData.businessModel && formData.financials; break;
+            }
+
+            if(isValid) {
+                nextBtn.disabled = false;
+                nextBtn.classList.remove('bg-gray-300', 'cursor-not-allowed');
+                nextBtn.classList.add('bg-indigo-600', 'hover:bg-indigo-700', 'hover:scale-105');
+            } else {
+                nextBtn.disabled = true;
+                nextBtn.classList.add('bg-gray-300', 'cursor-not-allowed');
+                nextBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700', 'hover:scale-105');
+            }
+        }
+
+        // --- Logic & Scoring ---
+        function finishWizard() {
+            wizardContainer.style.display = 'none';
+            footerNav.style.display = 'none';
+            loadingScreen.classList.remove('hidden');
+
+            // Trigger AI Analysis
+            getAiAdvice();
+
+            // Calculate Logic Score
+            setTimeout(() => {
+                const results = calculateResults();
+                renderResults(results);
+                
+                loadingScreen.classList.add('hidden');
+                resultView.classList.remove('hidden');
+                resultFooter.classList.remove('hidden');
+                
+                // Re-init icons for new content
+                lucide.createIcons();
+            }, 1500);
+        }
+
+        function calculateResults() {
+            let score = 0;
+            let breakdown = { team: 0, humanities: 0, problem: 0, innovation: 0, business: 0 };
+            let comments = [];
+            let warnings = [];
+
+            // 1. Team Logic
+            if (formData.teamType === 'academic' || formData.teamType === 'experienced') breakdown.team += 10;
+            else breakdown.team += 5;
+            
+            if (formData.teamCompleteness === 'complete') breakdown.team += 10;
+            else if (formData.teamCompleteness === 'solo') {
+                breakdown.team += 2;
+                warnings.push("تیم‌های تک‌نفره شانس کمی برای حمایت دارند. تیم‌سازی کنید.");
+            } else {
+                breakdown.team += 5;
+                comments.push("ترکیب تیم شما ناقص است. برای صنایع خلاق، حضور متخصص فنی و هنری کنار هم الزامی است.");
+            }
+
+            // 2. Humanities Logic
+            if (formData.humanitiesRelation === 'direct') breakdown.humanities += 20;
+            else if (formData.humanitiesRelation === 'indirect') breakdown.humanities += 10;
+            else {
+                warnings.push("ایده شما ماهیت فنی‌مهندسی دارد و احتمالا مربوط به طرح «باقرالعلوم» است، نه صنایع خلاق (طرح امام صادق).");
+            }
+
+            // 3. Problem Logic
+            if (formData.problemType === 'painkiller') breakdown.problem += 20;
+            else if (formData.problemType === 'vitamin') {
+                breakdown.problem += 10;
+                comments.push("محصول شما «فانتزی» یا تزئینی است. باید نشان دهید اگر کسی آن را نخرد، چه مشکلی پیش می‌آید.");
+            } else {
+                breakdown.problem += 5;
+                warnings.push("ایده باید مسئله‌محور باشد. «هنر برای هنر» در این رویداد حمایت نمی‌شود.");
+            }
+
+            // 4. Innovation Logic
+            if (formData.competitorAnalysis === 'no_competitors') {
+                warnings.push("ادعای «نداشتن رقیب» خطرناک است. حتما جستجوی دقیق‌تری انجام دهید. معمولا رقیب وجود دارد.");
+            } else if (formData.competitorAnalysis === 'distinct_80_percent') {
+                breakdown.innovation += 20;
+            } else {
+                breakdown.innovation += 10;
+                comments.push("تفاوت ۱۰ تا ۲۰ درصدی با رقبا «نوآوری» نیست، «خلاقیت» است. دنبال ارزش افزوده متمایز باشید.");
+            }
+            if (formData.innovationType === 'platform') {
+                comments.push("استفاده از واژه «پلتفرم» بدون زیرساخت و دیتای عظیم، نوآوری نیست.");
+            }
+
+            // 5. Business Logic
+            if (formData.businessModel === 'charity') {
+                warnings.push("این رویداد به دنبال خیریه یا کار فرهنگی صرف نیست. باید منطق کسب‌وکـار و سودآوری داشته باشید.");
+            } else if (formData.businessModel === 'b2g') {
+                breakdown.business += 10;
+                comments.push("برای فروش به دولت (B2G)، نیاز به نامه اعلام نیاز قطعی از ارگان مربوطه دارید.");
+            } else {
+                breakdown.business += 20;
+            }
+            if (formData.financials === 'vague' || formData.financials === 'high_cost') {
+                comments.push("برآورد هزینه‌ها باید واقعی و دقیق باشد.");
+            }
+
+            score = breakdown.team + breakdown.humanities + breakdown.problem + breakdown.innovation + breakdown.business;
+            return { score, breakdown, comments, warnings };
+        }
+
+        function renderResults(res) {
+            // Header
+            const scoreHeader = document.getElementById('score-header');
+            const finalScore = document.getElementById('final-score');
+            const scoreMessage = document.getElementById('score-message');
+
+            finalScore.textContent = res.score;
+            if (res.score >= 70) {
+                scoreHeader.className = "rounded-xl p-6 text-white text-center bg-green-600";
+                scoreMessage.textContent = "ایده شما پتانسیل بالایی برای حمایت دارد.";
+            } else if (res.score >= 50) {
+                scoreHeader.className = "rounded-xl p-6 text-white text-center bg-yellow-600";
+                scoreMessage.textContent = "ایده نیاز به اصلاحات جدی دارد (Pivot).";
+            } else {
+                scoreHeader.className = "rounded-xl p-6 text-white text-center bg-red-600";
+                scoreMessage.textContent = "ایده در چارچوب این رویداد نیست.";
+            }
+
+            // Warnings
+            const warningCont = document.getElementById('warnings-container');
+            const warningList = document.getElementById('warnings-list');
+            warningList.innerHTML = '';
+            if (res.warnings.length > 0) {
+                warningCont.classList.remove('hidden');
+                res.warnings.forEach(w => {
+                    warningList.innerHTML += `<li>${w}</li>`;
+                });
+            } else {
+                warningCont.classList.add('hidden');
+            }
+
+            // Comments
+            const commentCont = document.getElementById('comments-container');
+            const commentList = document.getElementById('comments-list');
+            commentList.innerHTML = '';
+            if (res.comments.length > 0) {
+                commentCont.classList.remove('hidden');
+                res.comments.forEach(c => {
+                    commentList.innerHTML += `<li>${c}</li>`;
+                });
+            } else {
+                commentCont.classList.add('hidden');
+            }
+
+            // Bars
+            const barsContainer = document.getElementById('bars-container');
+            const labels = {
+                team: "تیم و تخصص",
+                humanities: "نسبت با علوم انسانی",
+                problem: "مسئله‌محوری",
+                innovation: "نوآوری",
+                business: "منطق کسب‌وکار"
+            };
+            
+            let barsHTML = '';
+            for (const [key, val] of Object.entries(res.breakdown)) {
+                const percent = (val / 20) * 100;
+                let color = 'bg-red-500';
+                if(percent > 40) color = 'bg-yellow-500';
+                if(percent > 75) color = 'bg-green-500';
+
+                barsHTML += `
+                <div class="mb-2">
+                    <div class="flex justify-between text-xs md:text-sm mb-1">
+                        <span class="font-medium text-gray-700">${labels[key]}</span>
+                        <span class="text-gray-500">${val}/20</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2 md:h-2.5">
+                        <div class="${color} h-2 md:h-2.5 rounded-full transition-all duration-1000" style="width: ${percent}%"></div>
+                    </div>
+                </div>`;
+            }
+            barsContainer.innerHTML = barsHTML;
+        }
+
+        // --- AI API ---
+        async function getAiAdvice() {
+            const aiLoading = document.getElementById('ai-loading-text');
+            const aiContent = document.getElementById('ai-advice-content');
+            
+            aiLoading.classList.remove('hidden');
+            aiContent.classList.add('hidden');
+
+            const apiKey = ""; // Provided by environment
+            const systemPrompt = `You are a strict but constructive mentor for the "Sadra Event" (Imam Sadeq Scheme) supporting creative industries in Iran.
+            Criteria: Team (Tech+Art), Humanities (Storytelling), Problem Solving (Real Pain), Innovation (Distinct Value), Business (Revenue).
+            Task: Analyze user's idea. Provide 3 specific actionable suggestions in Persian. Bullet points.`;
+
+            const userPrompt = `
+            Idea: ${formData.ideaTitle}
+            Team: ${formData.teamType}, ${formData.teamCompleteness}
+            Humanities: ${formData.humanitiesRelation}
+            Problem: ${formData.problemType}
+            Innovation: ${formData.innovationType}, Competitors: ${formData.competitorAnalysis}
+            Business: ${formData.businessModel}, Financials: ${formData.financials}`;
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: userPrompt }] }],
+                        systemInstruction: { parts: [{ text: systemPrompt }] }
+                    })
+                });
+
+                const result = await response.json();
+                const text = result.candidates?.[0]?.content?.parts?.[0]?.text;
+                
+                aiContent.textContent = text || "متاسفانه ارتباط با هوش مصنوعی برقرار نشد.";
+            } catch (error) {
+                console.error(error);
+                aiContent.textContent = "خطا در دریافت مشاوره هوشمند. لطفا دوباره تلاش کنید.";
+            } finally {
+                aiLoading.classList.add('hidden');
+                aiContent.classList.remove('hidden');
+            }
+        }
+    </script>
+</body>
+</html>
